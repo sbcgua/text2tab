@@ -17,7 +17,7 @@ class ltcl_text2tab_parser_test definition for testing
         tfloat   type f,
       end of ty_dummy,
       begin of ty_dummy_with_time,
-        tchar(8),
+        tchar    type c length 8,
         ttime    type t,
       end of ty_dummy_with_time,
       tt_dummy type standard table of ty_dummy with default key,
@@ -1619,6 +1619,7 @@ class ltcl_text2tab_parser_test implementation.
     data lt_exp type table of lty_dummy.
     data lt_act type table of lty_dummy.
     data lv_src type string.
+    data lo_parser type ref to zcl_text2tab_parser.
 
     lv_src = 'UOM\nKG\nPC'. " => KG, ST
     replace all occurrences of '\n' in lv_src with c_crlf.
@@ -1626,7 +1627,9 @@ class ltcl_text2tab_parser_test implementation.
     " If this method fails, probably just comment first part of the test (without ignore)
 
     " Part 1 - no ignore
-    zcl_text2tab_parser=>create( lt_act )->parse(
+
+    lo_parser = zcl_text2tab_parser=>create( lt_act ).
+    lo_parser->parse(
       exporting
         i_data      = lv_src
       importing
@@ -1641,7 +1644,8 @@ class ltcl_text2tab_parser_test implementation.
       exp = lt_exp ).
 
     " Part 2 - ignore CUNIT
-    zcl_text2tab_parser=>create( lt_act )->ignore_conv_exit( 'CUNIT' )->parse(
+    lo_parser = zcl_text2tab_parser=>create( lt_act )->ignore_conv_exit( 'CUNIT' ).
+    lo_parser->parse(
       exporting
         i_data      = lv_src
       importing
@@ -1662,16 +1666,17 @@ class ltcl_text2tab_parser_test implementation.
     data lv_text_orig type string.
     data lt_exp type tt_dummy.
     data lt_act like lt_exp.
+    data lo_parser type ref to zcl_text2tab_parser.
 
     get_dummy_data(
       importing
         e_dummy_tab    = lt_exp
         e_dummy_string = lv_text_orig ).
 
-    zcl_text2tab_parser=>create(
+    lo_parser = zcl_text2tab_parser=>create(
       i_pattern = lt_act
-      i_begin_comment = '#'
-    )->parse(
+      i_begin_comment = '#' ).
+    lo_parser->parse(
       exporting
         i_data      = |#comment{ c_crlf }{ lv_text_orig }|
       importing
@@ -1681,10 +1686,10 @@ class ltcl_text2tab_parser_test implementation.
       act = lt_act
       exp = lt_exp ).
 
-    zcl_text2tab_parser=>create(
+    lo_parser = zcl_text2tab_parser=>create(
       i_pattern = lt_act
-      i_begin_comment = zif_text2tab=>c_auto_detect_by_space
-    )->parse(
+      i_begin_comment = zif_text2tab=>c_auto_detect_by_space ).
+    lo_parser->parse(
       exporting
         i_data      = |field descr with space\tanother one...{ c_crlf }{ lv_text_orig }|
       importing
@@ -1701,16 +1706,17 @@ class ltcl_text2tab_parser_test implementation.
     data lv_text_orig type string.
     data lt_exp type tt_dummy.
     data lt_act like lt_exp.
+    data lo_parser type ref to zcl_text2tab_parser.
 
     get_dummy_data(
       importing
         e_dummy_tab    = lt_exp
         e_dummy_string = lv_text_orig ).
 
-    zcl_text2tab_parser=>create(
+    lo_parser = zcl_text2tab_parser=>create(
       i_pattern = lt_act
-      i_skip_lines_starting_with = '#'
-    )->parse(
+      i_skip_lines_starting_with = '#' ).
+    lo_parser->parse(
       exporting
         i_data      = |{ lv_text_orig }#comment| " CRLF is already at the end, no need to add
       importing

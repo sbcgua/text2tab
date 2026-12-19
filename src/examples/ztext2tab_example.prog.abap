@@ -16,15 +16,16 @@ start-of-selection.
 
   data lt_container type tt_my.
   data lv_text type string.
+  data lo_parser type ref to zcl_text2tab_parser.
 
   lv_text = 'NUM\tWORD\n1\tHello\n2\tWorld'.
   replace all occurrences of '\t' in lv_text with cl_abap_char_utilities=>horizontal_tab.
   replace all occurrences of '\n' in lv_text with cl_abap_char_utilities=>cr_lf.
 
-  zcl_text2tab_parser=>create(
+  lo_parser = zcl_text2tab_parser=>create(
     i_pattern       = lt_container
-    i_amount_format = ''
-  )->parse(
+    i_amount_format = '' ).
+  lo_parser->parse(
     exporting
       i_data      = lv_text
       i_strict    = abap_true
